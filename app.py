@@ -6,7 +6,7 @@ import sqlite3
 import joblib
 import numpy as np
 import pandas as pd
-from flask import Flask, render_template, request
+from flask import Flask, redirect, render_template, request, url_for
 from PIL import Image
 import tensorflow as tf
 
@@ -249,8 +249,10 @@ def heart():
     return render_template("heart.html")
 
 
-@app.route("/predict_heart", methods=["POST"])
+@app.route("/predict_heart", methods=["GET", "POST"])
 def predict_heart():
+    if request.method == "GET":
+        return redirect(url_for("heart"))
     return run_prediction("heart", heart_model, "Positive", "Negative", "heart-result.html")
 
 
@@ -259,8 +261,10 @@ def cancer():
     return render_template("breast-cancer.html")
 
 
-@app.route("/predict_cancer", methods=["POST"])
+@app.route("/predict_cancer", methods=["GET", "POST"])
 def predict_cancer():
+    if request.method == "GET":
+        return redirect(url_for("cancer"))
     return run_prediction("cancer", cancer_model, "Malignant", "Benign", "breast-result.html")
 
 
@@ -269,8 +273,10 @@ def diabetes():
     return render_template("diabetes.html")
 
 
-@app.route("/predict_diabetes", methods=["POST"])
+@app.route("/predict_diabetes", methods=["GET", "POST"])
 def predict_diabetes():
+    if request.method == "GET":
+        return redirect(url_for("diabetes"))
     return run_prediction("diabetes", diabetes_model, "Diabetic", "Non-Diabetic", "diabetes-result.html")
 
 
@@ -279,8 +285,11 @@ def xray():
     return render_template("xray.html")
 
 
-@app.route("/predict_xray", methods=["POST"])
+@app.route("/predict_xray", methods=["GET", "POST"])
 def predict_xray():
+    if request.method == "GET":
+        return redirect(url_for("xray"))
+
     file = request.files.get("xray_image")
     if not file:
         return render_template("xray.html")
@@ -289,28 +298,4 @@ def predict_xray():
     filename = f"xray_{datetime.now().strftime('%Y%m%d%H%M%S')}.png"
     save_path = os.path.join(BASE_DIR, "static", "uploads", filename)
     file.save(save_path)
-
-    img = Image.open(save_path).convert("RGB").resize((224, 224))
-    arr = np.expand_dims(np.array(img) / 255.0, axis=0)
-    prob = float(xray_model.predict(arr)[0][0])
-
-    is_pneumonia = prob >= 0.5
-    result = "Pneumonia Detected" if is_pneumonia else "Normal"
-    confidence = round((prob if is_pneumonia else 1 - prob) * 100, 2)
-
-    save_prediction(
-        "chest_xray",
-        result,
-        round(prob * 100),
-        round(confidence),
-        "HIGH RISK" if is_pneumonia else "LOW RISK",
-        {"Image": filename},
-        [{"name": "CNN Visual Features", "importance": 100}],
-    )
-
-    return render_template("xray.html", result=result, confidence=confidence, uploaded_image=f"uploads/{filename}")
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
 
