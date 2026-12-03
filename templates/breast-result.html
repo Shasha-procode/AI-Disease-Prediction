@@ -1,0 +1,14 @@
+    {% if shap_image %}
+    <section class="chart-card" style="margin-top: 24px;">
+      <div class="side-head">
+        <div>
+          <h2>Explainable AI (SHAP Patient Breakdown)</h2>
+          <p class="form-help">Personalized feature impact showing how your specific values influenced this risk score.</p>
+        </div>
+        <span class="soft-icon"></span>
+      </div>
+      <div style="text-align: center; padding-top: 12px;">
+        <img src="{{ url_for('static', filename=shap_image) }}" alt="SHAP Patient Explanation" style="max-width: 100%; height: auto; border-radius: 10px;">
+      </div>
+    </section>
+    {% endif %}

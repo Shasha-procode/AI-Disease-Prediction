@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chest X-Ray AI | MediPredict</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='4') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="mark"></span>
+        <span><span class="brand-title">MediPredict</span><span class="brand-sub">AI HEALTH SUITE</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('cancer') }}">Breast Cancer</a>
+        <a href="{{ url_for('diabetes') }}">Diabetes</a>
+        <a href="{{ url_for('heart') }}">Heart</a>
+        <a class="active" href="{{ url_for('xray') }}">Chest X-Ray</a>
+        <a href="{{ url_for('benchmarks') }}">Benchmarks</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="pill" href="{{ url_for('history') }}">Patient History</a>
+        <a class="btn btn-primary" href="{{ url_for('login') }}">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="kicker"><span>Deep Learning</span><span class="active">MobileNetV2 CNN</span></div>
+      <div class="title-row"><span class="mark"></span><h1>Chest X-Ray Pneumonia Detection</h1></div>
+      <p>Upload a chest radiograph image for automated deep learning screening.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="chart-card" style="max-width: 600px; margin: 0 auto;">
+      <form action="{{ url_for('predict_xray') }}" method="POST" enctype="multipart/form-data">
+        <div style="margin-bottom: 16px;">
+          <label style="font-weight: 600; display: block; margin-bottom: 8px;">Select Chest X-Ray Image (JPG/PNG)</label>
+          <input type="file" name="xray_image" accept="image/*" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Analyze X-Ray with CNN</button>
+      </form>
+
+      {% if result %}
+      <div style="margin-top: 24px; padding: 16px; border-radius: 10px; background: #f8fafc; text-align: center;">
+        <h3>Diagnosis: <b>{{ result }}</b></h3>
+        <p>Confidence Score: <b>{{ confidence }}%</b></p>
+        {% if uploaded_image %}
+        <img src="{{ url_for('static', filename=uploaded_image) }}" alt="Uploaded X-Ray" style="max-width: 260px; border-radius: 8px; margin-top: 10px;">
+        {% endif %}
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

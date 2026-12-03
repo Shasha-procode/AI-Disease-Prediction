@@ -1,0 +1,92 @@
+{
+    "diabetes": {
+        "Logistic Regression": {
+            "Accuracy": 0.7143,
+            "Precision": 0.6087,
+            "Recall": 0.5185,
+            "F1_Score": 0.56,
+            "ROC_AUC": 0.823
+        },
+        "Random Forest": {
+            "Accuracy": 0.7597,
+            "Precision": 0.6809,
+            "Recall": 0.5926,
+            "F1_Score": 0.6337,
+            "ROC_AUC": 0.8147
+        },
+        "Support Vector Machine": {
+            "Accuracy": 0.7532,
+            "Precision": 0.66,
+            "Recall": 0.6111,
+            "F1_Score": 0.6346,
+            "ROC_AUC": 0.7961
+        },
+        "XGBoost": {
+            "Accuracy": 0.7403,
+            "Precision": 0.64,
+            "Recall": 0.5926,
+            "F1_Score": 0.6154,
+            "ROC_AUC": 0.8067
+        }
+    },
+    "heart": {
+        "Logistic Regression": {
+            "Accuracy": 0.8689,
+            "Precision": 0.8125,
+            "Recall": 0.9286,
+            "F1_Score": 0.8667,
+            "ROC_AUC": 0.9535
+        },
+        "Random Forest": {
+            "Accuracy": 0.8852,
+            "Precision": 0.8182,
+            "Recall": 0.9643,
+            "F1_Score": 0.8852,
+            "ROC_AUC": 0.9513
+        },
+        "Support Vector Machine": {
+            "Accuracy": 0.8525,
+            "Precision": 0.8065,
+            "Recall": 0.8929,
+            "F1_Score": 0.8475,
+            "ROC_AUC": 0.9448
+        },
+        "XGBoost": {
+            "Accuracy": 0.8525,
+            "Precision": 0.7879,
+            "Recall": 0.9286,
+            "F1_Score": 0.8525,
+            "ROC_AUC": 0.9188
+        }
+    },
+    "breast_cancer": {
+        "Logistic Regression": {
+            "Accuracy": 0.9649,
+            "Precision": 0.975,
+            "Recall": 0.9286,
+            "F1_Score": 0.9512,
+            "ROC_AUC": 0.996
+        },
+        "Random Forest": {
+            "Accuracy": 0.9737,
+            "Precision": 1.0,
+            "Recall": 0.9286,
+            "F1_Score": 0.963,
+            "ROC_AUC": 0.9929
+        },
+        "Support Vector Machine": {
+            "Accuracy": 0.9737,
+            "Precision": 0.9756,
+            "Recall": 0.9524,
+            "F1_Score": 0.9639,
+            "ROC_AUC": 0.9944
+        },
+        "XGBoost": {
+            "Accuracy": 0.9649,
+            "Precision": 1.0,
+            "Recall": 0.9048,
+            "F1_Score": 0.95,
+            "ROC_AUC": 0.9904
+        }
+    }
+}
