@@ -1,4 +1,5 @@
 from datetime import datetime
+import gc
 import json
 import os
 import sqlite3
@@ -8,7 +9,6 @@ import numpy as np
 import pandas as pd
 from flask import Flask, redirect, render_template, request, url_for
 from PIL import Image
-import tensorflow as tf
 
 from shap_explainer import generate_shap_plot
 
@@ -17,13 +17,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 DB_PATH = os.path.join(INSTANCE_DIR, "predictions.db")
 
-# Load upgraded scikit-learn Pipelines saved via joblib
+# Load lightweight tabular scikit-learn Pipelines saved via joblib
 cancer_model = joblib.load("models/cancer_best_model.pkl")
 diabetes_model = joblib.load("models/diabetes_best_model.pkl")
 heart_model = joblib.load("models/heart_best_model.pkl")
-
-# Load trained Deep Learning Chest X-Ray CNN model
-xray_model = tf.keras.models.load_model("models/xray_mobilenetv2.keras")
 
 FIELDS = {
     "heart": [
@@ -299,3 +296,5 @@ def predict_xray():
     save_path = os.path.join(BASE_DIR, "static", "uploads", filename)
     file.save(save_path)
 
+    # Lazy-load TensorFlow only when X-Ray inference is requested to conserve RAM on free tier
+    import tensorflow as tf
