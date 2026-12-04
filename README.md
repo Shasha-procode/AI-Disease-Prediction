@@ -137,7 +137,7 @@ XAI helps users understand:
 
 ## 👨‍💻 Author
 
-### Sameer
+### Shashank
 
 B.Tech Student | AI & ML Enthusiast
 
