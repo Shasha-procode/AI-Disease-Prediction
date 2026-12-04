@@ -18,9 +18,9 @@ INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 DB_PATH = os.path.join(INSTANCE_DIR, "predictions.db")
 
 # Load lightweight tabular scikit-learn Pipelines saved via joblib
-cancer_model = joblib.load("models/cancer_best_model.pkl")
-diabetes_model = joblib.load("models/diabetes_best_model.pkl")
-heart_model = joblib.load("models/heart_best_model.pkl")
+cancer_model = joblib.load(os.path.join(BASE_DIR, "models", "cancer_best_model.pkl"))
+diabetes_model = joblib.load(os.path.join(BASE_DIR, "models", "diabetes_best_model.pkl"))
+heart_model = joblib.load(os.path.join(BASE_DIR, "models", "heart_best_model.pkl"))
 
 FIELDS = {
     "heart": [
@@ -296,5 +296,4 @@ def predict_xray():
     save_path = os.path.join(BASE_DIR, "static", "uploads", filename)
     file.save(save_path)
 
-    # Lazy-load TensorFlow only when X-Ray inference is requested to conserve RAM on free tier
-    import tensorflow as tf
+    img = Image.open(save_path).convert("RGB").resize((224, 224))
