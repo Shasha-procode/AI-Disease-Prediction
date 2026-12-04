@@ -13,7 +13,31 @@ from sklearn.calibration import CalibratedClassifierCV
 from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 
-# 1. Configure datasets with your exact folder & CSV filenames
+# Exact 8 features expected by your Flask HTML forms (app.py FIELDS)
+SELECTED_FEATURES = {
+    "diabetes": [
+        "Pregnancies", "Glucose", "BloodPressure", "SkinThickness",
+        "Insulin", "BMI", "DiabetesPedigreeFunction", "Age"
+    ],
+    "heart": [
+        "thalach", "cp", "ca", "thal", "oldpeak", "age", "chol", "trestbps"
+    ],
+    "breast_cancer": [
+        "concave_points_worst", "perimeter_worst", "concave_points_mean", "radius_worst",
+        "perimeter_mean", "area_worst", "radius_mean", "area_mean"
+    ]
+}
+
+WDBC_COLUMNS = [
+    "id", "diagnosis",
+    "radius_mean", "texture_mean", "perimeter_mean", "area_mean", "smoothness_mean",
+    "compactness_mean", "concavity_mean", "concave_points_mean", "symmetry_mean", "fractal_dimension_mean",
+    "radius_se", "texture_se", "perimeter_se", "area_se", "smoothness_se",
+    "compactness_se", "concavity_se", "concave_points_se", "symmetry_se", "fractal_dimension_se",
+    "radius_worst", "texture_worst", "perimeter_worst", "area_worst", "smoothness_worst",
+    "compactness_worst", "concavity_worst", "concave_points_worst", "symmetry_worst", "fractal_dimension_worst"
+]
+
 DATASETS = {
     "diabetes": {
         "path": "diabetes_data/diabetes_data.csv",
@@ -32,7 +56,6 @@ DATASETS = {
     }
 }
 
-# 2. Define models to benchmark
 MODELS = {
     "Logistic Regression": LogisticRegression(max_iter=1000),
     "Random Forest": RandomForestClassifier(n_estimators=100, random_state=42),
@@ -44,33 +67,25 @@ os.makedirs("models", exist_ok=True)
 benchmark_results = {}
 
 for disease, config in DATASETS.items():
-    print(f"\n--- Training & Benchmarking: {disease.upper()} ---")
+    print(f"\n--- Training & Benchmarking (8 Features): {disease.upper()} ---")
     
-    # Special handling for Breast Cancer dataset (supports both headerless and standard CSVs)
     if disease == "breast_cancer":
         df_check = pd.read_csv(config["path"], nrows=1)
         if "diagnosis" not in df_check.columns:
-            df = pd.read_csv(config["path"], header=None)
-            # Column 0 is ID, Column 1 is Diagnosis ('M'/'B'), Columns 2-31 are features
-            df = df.drop(columns=[0])
-            df = df.rename(columns={1: "diagnosis"})
+            df = pd.read_csv(config["path"], header=None, names=WDBC_COLUMNS)
         else:
             df = pd.read_csv(config["path"])
-            df = df.drop(columns=[col for col in ["id", "Unnamed: 32"] if col in df.columns])
+            df.columns = [c.replace(" ", "_") for c in df.columns]
             
-        # Map 'M' -> 1 and 'B' -> 0 unconditionally (handles pandas string & object dtypes)
         df["diagnosis"] = df["diagnosis"].astype(str).str.strip().replace({"M": 1, "B": 0, "1": 1, "0": 0})
         df["diagnosis"] = pd.to_numeric(df["diagnosis"], errors="coerce")
-        
-        # Convert all feature column names to strings for scikit-learn compatibility
-        df.columns = df.columns.astype(str)
     else:
         df = pd.read_csv(config["path"])
-        
-    # Drop any rows where target is missing
+
     df = df.dropna(subset=[config["target"]])
     
-    X = df.drop(columns=[config["target"]])
+    # Train ONLY on the exact 8 features collected by the web form
+    X = df[SELECTED_FEATURES[disease]]
     y = df[config["target"]].astype(int)
     
     X_train, X_test, y_train, y_test = train_test_split(
@@ -83,7 +98,6 @@ for disease, config in DATASETS.items():
     best_model_name = ""
 
     for name, classifier in MODELS.items():
-        # Build a clean preprocessing + model pipeline
         pipeline = Pipeline([
             ("imputer", SimpleImputer(strategy="median")),
             ("scaler", StandardScaler()),
@@ -104,18 +118,15 @@ for disease, config in DATASETS.items():
         benchmark_results[disease][name] = metrics
         print(f"{name}: {metrics}")
         
-        # Select best model based on F1-Score (crucial for medical diagnosis)
         if metrics["F1_Score"] > best_score:
             best_score = metrics["F1_Score"]
             best_pipeline = pipeline
             best_model_name = name
 
-    # Save the winning pipeline
     joblib.dump(best_pipeline, config["model_save_path"])
-    print(f"--> Saved Best Model ({best_model_name}) to {config['model_save_path']}")
+    print(f"--> Saved 8-Feature Best Model ({best_model_name}) to {config['model_save_path']}")
 
-# Save all metrics to JSON so you can display them in your web app
 with open("models/benchmark_metrics.json", "w") as f:
     json.dump(benchmark_results, f, indent=4)
 
-print("\nAll benchmarks saved to models/benchmark_metrics.json!")
+print("\nDONE! All 3 models now expect the exact 8 form features.")
