@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MediPredict | AI Health Suite</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='4') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='4') }}">
 </head>
 <body>
   <header class="nav">
@@ -16,11 +16,9 @@
       <nav class="nav-links">
         <a class="active" href="{{ url_for('home') }}">Home</a>
         <a href="#services">Services</a>
-        <a href="#why">Why Us</a>
         <a href="{{ url_for('xray') }}">Chest X-Ray</a>
         <a href="{{ url_for('benchmarks') }}">Benchmarks</a>
-
-        <a href="#contact">Contact</a>
+        <a href="{{ url_for('history') }}">Patient History</a>
       </nav>
       <div class="nav-actions"><a class="btn btn-primary" href="#services">Get Started</a></div>
     </div>
@@ -32,10 +30,10 @@
         <div>
           <span class="eyebrow">AI-POWERED HEALTHCARE</span>
           <h1>Smarter Diagnoses with <span class="blue-text">AI-Driven Disease Prediction</span></h1>
-          <p class="lead">MediPredict combines clinically-trained machine learning models with an effortless interface to help you screen for Breast Cancer, Diabetes and Heart Disease privately, instantly, and accurately.</p>
+          <p class="lead">MediPredict combines clinically-trained machine learning and deep learning models with an effortless interface to screen for Breast Cancer, Diabetes, Heart Disease, and Chest X-Ray Pneumonia privately and instantly.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#services">Start a Prediction</a>
-            <a class="btn btn-ghost" href="#why">Learn More</a>
+            <a class="btn btn-ghost" href="{{ url_for('benchmarks') }}">View Model Benchmarks</a>
           </div>
           <div class="stats">
             <div class="stat"><b data-count-to="98">0%</b><span>MODEL ACCURACY</span></div>
@@ -54,7 +52,7 @@
     <section class="section" id="services">
       <div class="container center">
         <h2>Predictive screening for the conditions that matter most</h2>
-        <p class="intro">Choose a test below to receive an instant, AI-powered risk assessment based on evidence-driven medical datasets.</p>
+        <p class="intro">Choose a diagnostic module below to receive an instant, AI-powered risk assessment based on evidence-driven medical datasets.</p>
         <div class="service-grid">
           <article class="service-card">
             <span class="dot"></span>
@@ -74,6 +72,18 @@
             <p>Predict cardiovascular risk using vitals, cholesterol and ECG-based attributes through our trained model.</p>
             <a class="btn btn-dark" href="{{ url_for('heart') }}">Check Now</a>
           </article>
+          <article class="service-card">
+            <span class="dot"></span>
+            <h3>Chest X-Ray Pneumonia AI</h3>
+            <p>Upload a chest radiograph image for automated deep learning screening using convolutional neural features.</p>
+            <a class="btn btn-dark" href="{{ url_for('xray') }}">Upload X-Ray</a>
+          </article>
+          <article class="service-card">
+            <span class="dot"></span>
+            <h3>ML Model Benchmarks</h3>
+            <p>Compare Accuracy, Precision, Recall, F1-Score, and ROC-AUC across Logistic Regression, Random Forest, SVM, and XGBoost.</p>
+            <a class="btn btn-dark" href="{{ url_for('benchmarks') }}">View Metrics</a>
+          </article>
         </div>
       </div>
     </section>
@@ -90,7 +100,7 @@
           <article class="info-card"><span class="soft-icon"></span><h3>Clinically-Tuned Accuracy</h3><p>Our models are trained on peer-reviewed datasets and benchmarked against medical baselines for reliable predictions.</p></article>
           <article class="info-card"><span class="soft-icon"></span><h3>Privacy First</h3><p>Your health data is processed securely and never sold or shared. End-to-end encryption is applied at every step.</p></article>
           <article class="info-card"><span class="soft-icon"></span><h3>Instant Results</h3><p>Receive a complete risk profile in under two seconds with no appointments, waiting rooms, or paperwork.</p></article>
-          <article class="info-card"><span class="soft-icon"></span><h3>Doctor-Reviewed Logic</h3><p>Each prediction pipeline is reviewed by licensed clinicians to ensure interpretability and medical relevance.</p></article>
+          <article class="info-card"><span class="soft-icon"></span><h3>Multi-Modal AI</h3><p>Supports both structured clinical parameters and unstructured chest X-ray medical imaging in one unified suite.</p></article>
         </div>
       </div>
     </section>
@@ -104,7 +114,7 @@
           <p>MediPredict provides AI-powered preliminary screening for multiple diseases. Built for awareness, education, and early action.</p>
           <div class="socials"><i></i><i></i><i></i><i></i></div>
         </div>
-        <div><h3>SERVICES</h3><a href="{{ url_for('cancer') }}">Breast Cancer Detection</a><a href="{{ url_for('diabetes') }}">Diabetes Risk Assessment</a><a href="{{ url_for('heart') }}">Heart Disease Prediction</a></div>
+        <div><h3>SERVICES</h3><a href="{{ url_for('cancer') }}">Breast Cancer Detection</a><a href="{{ url_for('diabetes') }}">Diabetes Risk Assessment</a><a href="{{ url_for('heart') }}">Heart Disease Prediction</a><a href="{{ url_for('xray') }}">Chest X-Ray Screening</a></div>
         <div><h3>CONTACT</h3><span>support@medipredict.ai</span><span>+1 (800) 555-0142</span><span>221B Wellness Ave, Boston, MA</span></div>
       </div>
       <div class="disclaimer"><b>Medical Disclaimer:</b> MediPredict is an informational tool and does not provide medical advice, diagnosis, or treatment. Predictions are intended for educational use only and must not replace consultation with a qualified healthcare professional.</div>
