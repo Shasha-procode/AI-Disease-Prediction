@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chest X-Ray AI | MediPredict</title>
+  <title>Chest X-Ray Screening | MediPredict</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='4') }}">
 </head>
-<body>
+<body class="page-ready" style="opacity: 1 !important; transform: none !important;">
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="{{ url_for('home') }}">
@@ -30,32 +30,42 @@
 
   <section class="page-hero">
     <div class="container">
-      <div class="kicker"><span>Deep Learning</span><span class="active">MobileNetV2 CNN</span></div>
-      <div class="title-row"><span class="mark"></span><h1>Chest X-Ray Pneumonia Detection</h1></div>
-      <p>Upload a chest radiograph image for automated deep learning screening.</p>
+      <div class="kicker"><span>Dashboard</span><span>Deep Learning</span><span class="active">Chest X-Ray</span></div>
+      <div class="title-row"><span class="mark"></span><h1>Chest X-Ray Pneumonia Screening</h1></div>
+      <p>Upload a frontal chest radiograph image (JPG or PNG) for automated AI screening.</p>
     </div>
   </section>
 
-  <main class="container">
-    <section class="chart-card" style="max-width: 600px; margin: 0 auto;">
-      <form action="{{ url_for('predict_xray') }}" method="POST" enctype="multipart/form-data">
-        <div style="margin-bottom: 16px;">
-          <label style="font-weight: 600; display: block; margin-bottom: 8px;">Select Chest X-Ray Image (JPG/PNG)</label>
-          <input type="file" name="xray_image" accept="image/*" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Analyze X-Ray with CNN</button>
-      </form>
+  <main class="container" style="padding: 40px 0 80px;">
+    <div class="result-grid">
+      <section class="form-card" style="padding: 40px;">
+        <h2>Upload Radiograph Image</h2>
+        <p class="form-help">Select a clear chest X-ray scan to evaluate pulmonary opacity patterns.</p>
+        <form action="{{ url_for('predict_xray') }}" method="POST" enctype="multipart/form-data" style="margin-top: 24px;">
+          <input type="file" name="xray_image" accept="image/*" required style="width: 100%; padding: 16px; border: 2px dashed #a8d6f7; border-radius: 18px; background: #f6fafc; margin-bottom: 24px;">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Run X-Ray AI Analysis</button>
+        </form>
+      </section>
 
-      {% if result %}
-      <div style="margin-top: 24px; padding: 16px; border-radius: 10px; background: #f8fafc; text-align: center;">
-        <h3>Diagnosis: <b>{{ result }}</b></h3>
-        <p>Confidence Score: <b>{{ confidence }}%</b></p>
-        {% if uploaded_image %}
-        <img src="{{ url_for('static', filename=uploaded_image) }}" alt="Uploaded X-Ray" style="max-width: 260px; border-radius: 8px; margin-top: 10px;">
+      <section class="score-card" style="padding: 40px; text-align: center;">
+        {% if result %}
+          <span class="eyebrow">ANALYSIS COMPLETE</span>
+          <h2 style="margin: 20px 0 10px;">{{ result }}</h2>
+          <p class="lead">Model Confidence: <b>{{ confidence }}%</b></p>
+          {% if uploaded_image %}
+            <div style="margin-top: 20px;">
+              <img src="{{ url_for('static', filename=uploaded_image) }}" alt="Uploaded Chest X-Ray" style="max-width: 280px; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow);">
+            </div>
+          {% endif %}
+        {% else %}
+          <span class="eyebrow">AWAITING SCAN</span>
+          <h2 style="margin: 20px 0 10px;">No Image Uploaded Yet</h2>
+          <p class="muted">Upload a chest X-ray on the left to view the AI classification result and confidence score here.</p>
         {% endif %}
-      </div>
-      {% endif %}
-    </section>
+      </section>
+    </div>
   </main>
+
+  <script src="{{ url_for('static', filename='app.js', v='2') }}"></script>
 </body>
 </html>
