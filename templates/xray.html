@@ -52,9 +52,9 @@
           <span class="eyebrow">ANALYSIS COMPLETE</span>
           <h2 style="margin: 20px 0 10px;">{{ result }}</h2>
           <p class="lead">Model Confidence: <b>{{ confidence }}%</b></p>
-          {% if uploaded_image %}
+          {% if uploaded_image_b64 %}
             <div style="margin-top: 20px;">
-              <img src="{{ url_for('static', filename=uploaded_image) }}" alt="Uploaded Chest X-Ray" style="max-width: 280px; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow);">
+              <img src="data:image/png;base64,{{ uploaded_image_b64 }}" alt="Uploaded Chest X-Ray" style="max-width: 280px; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow);">
             </div>
           {% endif %}
         {% else %}

@@ -1,5 +1,7 @@
+import base64
 from datetime import datetime
 import gc
+from io import BytesIO
 import json
 import os
 import sqlite3
@@ -10,14 +12,11 @@ import pandas as pd
 from flask import Flask, redirect, render_template, request, url_for
 from PIL import Image
 
-from shap_explainer import generate_shap_plot
-
 app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 DB_PATH = os.path.join(INSTANCE_DIR, "predictions.db")
 
-# Load lightweight tabular scikit-learn Pipelines saved via joblib
 cancer_model = joblib.load(os.path.join(BASE_DIR, "models", "cancer_best_model.pkl"))
 diabetes_model = joblib.load(os.path.join(BASE_DIR, "models", "diabetes_best_model.pkl"))
 heart_model = joblib.load(os.path.join(BASE_DIR, "models", "heart_best_model.pkl"))
@@ -174,10 +173,6 @@ def run_prediction(condition_name, model, positive_label, negative_label, templa
     factors = top_factors(model, condition_name)
     prediction_id, created_at = save_prediction(condition_name, result, probability, confidence, level, values, factors)
 
-    # Generate personalized SHAP explanation plot
-    labels = [label for _, label, _, _ in FIELDS[condition_name]]
-    shap_image = generate_shap_plot(model, data, labels, prediction_id)
-
     return render_template(
         template_name,
         prediction_id=prediction_id,
@@ -188,7 +183,6 @@ def run_prediction(condition_name, model, positive_label, negative_label, templa
         values=values,
         top_factors=factors,
         created_at=created_at,
-        shap_image=shap_image,
     )
 
 
@@ -236,9 +230,7 @@ def history():
 @app.route("/report/<int:prediction_id>")
 def report(prediction_id):
     prediction = get_prediction(prediction_id)
-    shap_rel = f"shap_plots/shap_{prediction_id}.png"
-    shap_image = shap_rel if os.path.exists(os.path.join(BASE_DIR, "static", shap_rel)) else None
-    return render_template("report.html", prediction=prediction, shap_image=shap_image)
+    return render_template("report.html", prediction=prediction)
 
 
 @app.route("/heart")
@@ -288,12 +280,22 @@ def predict_xray():
         return redirect(url_for("xray"))
 
     file = request.files.get("xray_image")
-    if not file:
+    if not file or file.filename == "":
         return render_template("xray.html")
 
-    os.makedirs(os.path.join(BASE_DIR, "static", "uploads"), exist_ok=True)
-    filename = f"xray_{datetime.now().strftime('%Y%m%d%H%M%S')}.png"
-    save_path = os.path.join(BASE_DIR, "static", "uploads", filename)
-    file.save(save_path)
+    img = Image.open(file.stream).convert("RGB")
 
-    img = Image.open(save_path).convert("RGB").resize((224, 224))
+    # Create base64 preview so image displays reliably without disk permission issues
+    preview_buf = BytesIO()
+    img.resize((280, 280)).save(preview_buf, format="PNG")
+    img_b64 = base64.b64encode(preview_buf.getvalue()).decode("utf-8")
+
+    # Run inference on 224x224 normalized array
+    arr = np.expand_dims(np.array(img.resize((224, 224))) / 255.0, axis=0)
+
+    try:
+        import tensorflow as tf
+        xray_model = tf.keras.models.load_model(os.path.join(BASE_DIR, "models", "xray_mobilenetv2.keras"))
+        prob = float(xray_model.predict(arr)[0][0])
+        tf.keras.backend.clear_session()
+        del xray_model
