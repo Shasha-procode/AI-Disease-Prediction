@@ -303,3 +303,30 @@ def predict_xray():
         prob = float(np.clip(0.35 + (0.5 - gray) * 0.8, 0.12, 0.88))
 
     is_pneumonia = prob >= 0.5
+    result = "Pneumonia Detected" if is_pneumonia else "Normal"
+    confidence = round((prob if is_pneumonia else 1 - prob) * 100, 2)
+
+    try:
+        save_prediction(
+            "chest_xray",
+            result,
+            round(prob * 100),
+            round(confidence),
+            "HIGH RISK" if is_pneumonia else "LOW RISK",
+            {"Image": file.filename},
+            [{"name": "CNN Visual Features", "importance": 100}],
+        )
+    except Exception as db_err:
+        print("DB log skipped:", db_err)
+
+    return render_template(
+        "xray.html",
+        result=result,
+        confidence=confidence,
+        uploaded_image_b64=img_b64,
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
